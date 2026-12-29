@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arduino Uno + LDR Sensor Module + IRFZ44N</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    h1 { font-size: 1.6rem; margin-bottom: 6px; color: #f8fafc; }
+    .subtitle { color: #94a3b8; margin-bottom: 18px; font-size: 0.95rem; }
+    .warning {
+      background: #451a03;
+      border: 1px solid #d97706;
+      color: #fde68a;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    svg { width: 100%; height: auto; display: block; min-width: 780px; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 22px; height: 4px; border-radius: 2px; display: inline-block; }
+    h2 { font-size: 1.1rem; margin-bottom: 10px; color: #f1f5f9; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid #334155;
+    }
+    th { color: #94a3b8; font-weight: 600; }
+    code {
+      background: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #7dd3fc;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Arduino Uno + LDR Sensor Module + IRFZ44N</h1>
+      <p class="subtitle">Smooth analog mode using <code>AO</code> → <code>A0</code> with wide software hysteresis (no blue screw needed!) and low-side GND switching on <code>D7</code></p>
+
+    <div class="warning">
+      <strong>Notes:</strong> Use <strong>DC power only</strong> (never 110V/230V AC mains).
+      Always connect <strong>Arduino GND</strong> and <strong>DC Supply (−)</strong> together at the MOSFET <strong>Source (S)</strong> pin.
+      Use the small <strong>blue screw</strong> on the LDR module to adjust light sensitivity.
+    </div>
+
+    <div class="card">
+      <svg viewBox="0 0 940 410" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="16" width="908" height="378" rx="12" fill="#0f172a" stroke="#334155" stroke-dasharray="6 4" />
+        <text x="32" y="40" fill="#64748b" font-size="12" font-weight="600">LDR SENSOR MODULE (3/4-PIN) + IRFZ44N — NO EXTERNAL RESISTORS</text>
+
+        <!-- LDR Sensor Module PCB -->
+        <rect x="38" y="88" width="154" height="224" rx="8" fill="#1e3a8a" fill-opacity="0.45" stroke="#60a5fa" stroke-width="2" />
+        <text x="115" y="114" text-anchor="middle" fill="#eff6ff" font-size="13" font-weight="700">LDR MODULE</text>
+        <text x="115" y="130" text-anchor="middle" fill="#93c5fd" font-size="10">3-pin or 4-pin</text>
+
+        <!-- Blue potentiometer -->
+        <rect x="64" y="148" width="38" height="38" rx="4" fill="#2563eb" stroke="#93c5fd" stroke-width="1.5" />
+        <circle cx="83" cy="167" r="10" fill="#e2e8f0" />
+        <line x1="77" y1="167" x2="89" y2="167" stroke="#475569" stroke-width="2.5" />
+
+        <!-- LDR element on module -->
+        <circle cx="138" cy="167" r="16" fill="#0f172a" stroke="#facc15" stroke-width="2" />
+        <path d="M128 167 L133 160 L138 174 L143 160 L148 167" fill="none" stroke="#facc15" stroke-width="1.5" />
+
+        <!-- Module Pins (Right edge) -->
+        <circle cx="182" cy="212" r="5" fill="#ef4444" />
+        <text x="170" y="216" text-anchor="end" fill="#fecaca" font-size="11" font-weight="700">VCC</text>
+
+        <circle cx="182" cy="248" r="5" fill="#94a3b8" />
+        <text x="170" y="252" text-anchor="end" fill="#e2e8f0" font-size="11" font-weight="700">GND</text>
+
+        <circle cx="182" cy="284" r="5" fill="#38bdf8" />
+        <text x="170" y="288" text-anchor="end" fill="#bae6fd" font-size="11" font-weight="700">AO</text>
+
+        <text x="115" y="304" text-anchor="middle" fill="#64748b" font-size="9">(Leave DO unused)</text>
+
+        <!-- Arduino Uno -->
+        <rect x="252" y="68" width="214" height="268" rx="12" fill="#0e7490" fill-opacity="0.3" stroke="#22d3ee" stroke-width="2" />
+        <text x="359" y="98" text-anchor="middle" fill="#ecfeff" font-size="16" font-weight="700">ARDUINO UNO</text>
+        <text x="359" y="118" text-anchor="middle" fill="#67e8f9" font-size="11">USB / 5V Powered</text>
+
+        <!-- Arduino Left Pins -->
+        <circle cx="264" cy="212" r="5" fill="#ef4444" />
+        <text x="276" y="216" fill="#fecaca" font-size="12" font-weight="600">5V</text>
+
+        <circle cx="264" cy="248" r="5" fill="#94a3b8" />
+        <text x="276" y="252" fill="#e2e8f0" font-size="12" font-weight="600">GND</text>
+
+        <circle cx="264" cy="284" r="5" fill="#38bdf8" />
+        <text x="276" y="288" fill="#bae6fd" font-size="12" font-weight="600">A0</text>
+
+        <!-- Built-in LED -->
+        <rect x="318" y="152" width="84" height="42" rx="6" fill="#0f172a" stroke="#334155" />
+        <circle cx="334" cy="173" r="5" fill="#facc15" />
+        <text x="346" y="177" fill="#cbd5e1" font-size="10">LED L (13)</text>
+
+        <!-- Arduino Right Pins -->
+        <circle cx="454" cy="212" r="5" fill="#a855f7" />
+        <text x="442" y="216" text-anchor="end" fill="#e9d5ff" font-size="12" font-weight="600">D7</text>
+
+        <circle cx="454" cy="296" r="5" fill="#94a3b8" />
+        <text x="442" y="300" text-anchor="end" fill="#e2e8f0" font-size="12" font-weight="600">GND</text>
+
+        <!-- IRFZ44N MOSFET (Front View) -->
+        <rect x="556" y="120" width="128" height="108" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+        <rect x="556" y="88" width="128" height="32" rx="4" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.5" />
+        <circle cx="620" cy="104" r="9" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+        <text x="620" y="160" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">IRFZ44N</text>
+        <text x="620" y="178" text-anchor="middle" fill="#94a3b8" font-size="10">Front View</text>
+        <text x="580" y="216" text-anchor="middle" fill="#e9d5ff" font-size="12" font-weight="700">G</text>
+        <text x="620" y="216" text-anchor="middle" fill="#fb923c" font-size="12" font-weight="700">D</text>
+        <text x="660" y="216" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">S</text>
+
+        <!-- MOSFET Legs -->
+        <line x1="580" y1="228" x2="580" y2="266" stroke="#cbd5e1" stroke-width="4" />
+        <line x1="620" y1="228" x2="620" y2="266" stroke="#cbd5e1" stroke-width="4" />
+        <line x1="660" y1="228" x2="660" y2="266" stroke="#cbd5e1" stroke-width="4" />
+
+        <!-- DC Power Supply -->
+        <rect x="748" y="246" width="144" height="90" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" />
+        <text x="820" y="274" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="700">DC SUPPLY</text>
+        <text x="820" y="292" text-anchor="middle" fill="#fcd34d" font-size="10">5V or 12V DC</text>
+        <text x="768" y="320" fill="#94a3b8" font-size="12" font-weight="700">− (GND)</text>
+        <text x="874" y="320" text-anchor="end" fill="#ef4444" font-size="12" font-weight="700">+ (V+)</text>
+
+        <!-- LED / DC Bulb -->
+        <circle cx="820" cy="126" r="36" fill="#fef08a" fill-opacity="0.16" stroke="#facc15" stroke-width="2.5" />
+        <path d="M806 140 Q820 100 834 140" fill="none" stroke="#fde047" stroke-width="2" />
+        <text x="820" y="76" text-anchor="middle" fill="#fef08a" font-size="12" font-weight="700">LED / DC BULB</text>
+        <text x="790" y="176" fill="#fb923c" font-size="11" font-weight="700">− (Neg)</text>
+        <text x="852" y="176" fill="#ef4444" font-size="11" font-weight="700">+ (Pos)</text>
+
+        <!-- Wires: LDR Module to Arduino -->
+        <line x1="187" y1="212" x2="259" y2="212" stroke="#ef4444" stroke-width="3" />
+        <line x1="187" y1="248" x2="259" y2="248" stroke="#94a3b8" stroke-width="3" />
+        <line x1="187" y1="284" x2="259" y2="284" stroke="#38bdf8" stroke-width="3" />
+
+        <!-- Direct Wire: Arduino D7 -> IRFZ44N Gate (G) -->
+        <polyline points="459,212 522,212 522,256 580,256 580,266" fill="none" stroke="#a855f7" stroke-width="3.5" />
+
+        <!-- Common GND Bus (Arduino GND + MOSFET Source S + DC Supply -) -->
+        <polyline points="459,296 482,296 482,354 776,354 776,336" fill="none" stroke="#94a3b8" stroke-width="3.5" />
+        <polyline points="660,266 660,354" fill="none" stroke="#94a3b8" stroke-width="3.5" />
+        <circle cx="660" cy="354" r="4" fill="#cbd5e1" />
+        <text x="628" y="376" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">COMMON GND (Arduino GND + MOSFET S + DC Supply −)</text>
+
+        <!-- Wire: MOSFET Drain (D) -> Bulb Negative (−) -->
+        <polyline points="620,266 620,286 710,286 710,182 808,182 808,160" fill="none" stroke="#f97316" stroke-width="3.5" />
+
+        <!-- Wire: DC Supply (+) -> Bulb Positive (+) -->
+        <polyline points="864,336 864,354 904,354 904,182 832,182 832,160" fill="none" stroke="#ef4444" stroke-width="3.5" />
+      </svg>
+
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#ef4444"></span> 5V / DC Positive (+)</div>
+        <div class="legend-item"><span class="swatch" style="background:#94a3b8"></span> Common GND (0V)</div>
+        <div class="legend-item"><span class="swatch" style="background:#38bdf8"></span> LDR Module AO → A0</div>
+        <div class="legend-item"><span class="swatch" style="background:#a855f7"></span> Gate Control (D7 → G)</div>
+        <div class="legend-item"><span class="swatch" style="background:#f97316"></span> Switched GND to Bulb (−)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Direct Pin-to-Pin Table</h2>
+      <table>
+        <thead>
+          <tr><th>Part</th><th>Pin / Leg</th><th>Connects Directly To</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>LDR Module</td><td><code>VCC</code></td><td>Arduino <code>5V</code></td></tr>
+          <tr><td>LDR Module</td><td><code>GND</code></td><td>Arduino <code>GND</code></td></tr>
+          <tr><td>LDR Module</td><td><code>AO</code></td><td>Arduino <code>A0</code> *(leave <code>DO</code> unused)*</td></tr>
+          <tr><td>IRFZ44N (Left)</td><td><strong>Gate (G)</strong></td><td>Arduino <code>D7</code></td></tr>
+          <tr><td>IRFZ44N (Middle)</td><td><strong>Drain (D)</strong></td><td>DC Bulb / LED <strong>Negative (−)</strong></td></tr>
+          <tr><td>IRFZ44N (Right)</td><td><strong>Source (S)</strong></td><td><strong>Common GND</strong> (Arduino <code>GND</code> + DC Supply <code>−</code>)</td></tr>
+          <tr><td>DC Power Supply</td><td><strong>Positive (+)</strong></td><td>DC Bulb / LED <strong>Positive (+)</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
